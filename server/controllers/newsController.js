@@ -8,7 +8,8 @@ const getNews = async (req, res) => {
 
   let filter = {};
   if (category) filter.category = category;
-  if (featured) filter.featured = true;
+  if (featured === 'true' || featured === true) filter.featured = true;
+  else if (featured === 'false' || featured === false) filter.featured = false;
   if (search) {
     filter.$or = [
       { title: { $regex: search, $options: 'i' } },

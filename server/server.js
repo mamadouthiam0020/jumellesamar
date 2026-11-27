@@ -9,6 +9,7 @@ const connectDB = require('./config/db');
 const bootstrapAdmin = require('./config/bootstrapAdmin');
 
 const authRoutes = require('./routes/authRoutes');
+const dashboardRoutes = require('./routes/dashboardRoutes');
 const collectionRoutes = require('./routes/collectionRoutes');
 const newsRoutes = require('./routes/newsRoutes');
 const contactRoutes = require('./routes/contactRoutes');
@@ -41,6 +42,7 @@ app.get('/api', (req, res) => {
     env: process.env.NODE_ENV,
     endpoints: [
       '/api/auth',
+      '/api/dashboard',
       '/api/collections',
       '/api/news',
       '/api/contact',
@@ -50,6 +52,7 @@ app.get('/api', (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/collections', collectionRoutes);
 app.use('/api/news', newsRoutes);
 app.use('/api/contact', contactRoutes);

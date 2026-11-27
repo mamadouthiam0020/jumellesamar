@@ -132,7 +132,8 @@ Connectez-vous sur `/login`, puis accédez à `/admin`.
 |-----------------|-------------|
 | `POST /api/auth/login` | Connexion |
 | `POST /api/auth/register` | Inscription |
-| `GET/POST /api/collections` | Lister / créer des collections |
+| `GET /api/dashboard/stats` | Compteurs du tableau de bord admin (collections, news, messages, non lus) |
+| `GET/POST /api/collections` | Lister / créer des collections (`?active=all` inclut les désactivées) |
 | `GET/POST /api/news` | Lister / créer des articles |
 | `POST /api/contact` | Envoyer un message |
 

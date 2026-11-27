@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
+import { FiRefreshCw } from 'react-icons/fi';
 import api from '../../utils/api';
 import Loading from '../../components/Loading';
 import { fadeIn, fadeInUp, staggerContainer, viewportOnce } from '../../utils/motion';
@@ -12,32 +13,32 @@ export default function AdminDashboard() {
     unread: 0,
   });
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
   const loadCounts = async () => {
+    setRefreshing(true);
     try {
-      const [collections, news, contacts] = await Promise.all([
-        api.get('/collections', { params: { active: 'all' } }),
-        api.get('/news', { params: { published: 'all', limit: 1 } }),
-        api.get('/contact'),
-      ]);
-
+      const { data } = await api.get('/dashboard/stats');
       setStats({
-        collections: Array.isArray(collections.data) ? collections.data.length : collections.data.total || 0,
-        news: news.data.total || 0,
-        messages: Array.isArray(contacts.data) ? contacts.data.length : contacts.data.total || 0,
-        unread: Array.isArray(contacts.data)
-          ? contacts.data.filter((c) => c.status === 'new').length
-          : 0,
+        collections: data.collections ?? 0,
+        news: data.news ?? 0,
+        messages: data.messages ?? 0,
+        unread: data.unread ?? 0,
       });
     } catch (error) {
       console.error(error);
     } finally {
+      setRefreshing(false);
       setLoading(false);
     }
   };
 
   useEffect(() => {
     loadCounts();
+
+    const refreshOnFocus = () => loadCounts();
+    window.addEventListener('focus', refreshOnFocus);
+    return () => window.removeEventListener('focus', refreshOnFocus);
   }, []);
 
   const cards = [
@@ -51,7 +52,18 @@ export default function AdminDashboard() {
 
   return (
     <div>
-      <h2 className="font-serifDisplay text-2xl text-ivory mb-8">Vue d'ensemble</h2>
+      <div className="flex items-center justify-between gap-4 mb-8">
+        <h2 className="font-serifDisplay text-2xl text-ivory">Vue d'ensemble</h2>
+        <button
+          type="button"
+          onClick={loadCounts}
+          disabled={refreshing}
+          className="btn-outline !py-2 flex items-center gap-2 disabled:opacity-50"
+        >
+          <FiRefreshCw className={refreshing ? 'animate-spin' : ''} />
+          Actualiser
+        </button>
+      </div>
 
       <motion.div
         variants={staggerContainer}

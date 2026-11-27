@@ -6,9 +6,13 @@ const getCollections = async (req, res) => {
 
   let filter = {};
   if (category) filter.category = category;
-  if (featured) filter.featured = true;
-  if (active !== undefined) filter.active = active === 'true';
-  else filter.active = true;
+  if (featured === 'true' || featured === true) filter.featured = true;
+  else if (featured === 'false' || featured === false) filter.featured = false;
+
+  if (active === 'true' || active === true) filter.active = true;
+  else if (active === 'false' || active === false) filter.active = false;
+  // 'all' désactive le filtre (admin). Par défaut, seules les collections actives sont publiques.
+  else if (active !== 'all') filter.active = true;
 
   if (search) {
     filter.$or = [
