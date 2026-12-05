@@ -8,7 +8,7 @@ import Loading from '../components/Loading';
 import { fadeIn } from '../utils/motion';
 import { pageImages } from '../utils/images';
 
-const categories = ['Toutes', 'Robes', 'Tenues Hommes', 'Accessoires', 'Sur-Mesure', 'Mariage'];
+const categories = ['Toutes', 'Robes', 'Sur-Mesure', 'Mariage'];
 
 export default function Collections() {
   const [collections, setCollections] = useState([]);

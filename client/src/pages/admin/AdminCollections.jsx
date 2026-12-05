@@ -6,7 +6,7 @@ import api from '../../utils/api';
 import Loading from '../../components/Loading';
 import { AdminFormField, inputCls } from './ui';
 
-const categories = ['Robes', 'Tenues Hommes', 'Accessoires', 'Sur-Mesure', 'Mariage'];
+const categories = ['Robes', 'Sur-Mesure', 'Mariage'];
 
 const emptyForm = {
   title: '',
