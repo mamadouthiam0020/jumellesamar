@@ -56,8 +56,12 @@ export default function NewsDetail() {
           <span>{formatDate(article.createdAt)}</span>
         </div>
 
-        <div className="overflow-hidden mb-10">
-          <img src={article.coverImage} alt={article.title} className="w-full aspect-[16/9] object-cover" />
+        <div className="mb-10">
+          <img
+            src={article.coverImage}
+            alt={article.title}
+            className="w-full h-auto"
+          />
         </div>
 
         <div className="prose prose-invert max-w-none">
