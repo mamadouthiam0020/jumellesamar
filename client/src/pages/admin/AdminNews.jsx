@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import toast from 'react-hot-toast';
-import { FiEdit, FiTrash2, FiPlus, FiX, FiStar } from 'react-icons/fi';
+import { FiEdit, FiTrash2, FiPlus, FiX, FiStar, FiUpload } from 'react-icons/fi';
 import api from '../../utils/api';
 import Loading from '../../components/Loading';
 import { AdminFormField, inputCls } from './ui';
@@ -41,6 +41,7 @@ export default function AdminNews() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(emptyForm);
+  const [uploading, setUploading] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -81,6 +82,29 @@ export default function AdminNews() {
 
   const handleChange = (e) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  const handleCoverUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append('image', file);
+
+    setUploading(true);
+    try {
+      const { data } = await api.post('/upload/single', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      if (!data.url) throw new Error('Aucune image reçue');
+      setForm((prev) => ({ ...prev, coverImage: data.url }));
+      toast.success('Image de couverture téléversée');
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Échec du téléversement');
+    } finally {
+      setUploading(false);
+      e.target.value = '';
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -200,8 +224,39 @@ export default function AdminNews() {
                   </AdminFormField>
                 </div>
 
-                <AdminFormField label="Image de couverture (URL)" required>
-                  <input name="coverImage" value={form.coverImage} onChange={handleChange} className={inputCls} placeholder="https://..." required />
+                <AdminFormField label="Image de couverture" required>
+                  <input
+                    name="coverImage"
+                    value={form.coverImage}
+                    onChange={handleChange}
+                    className={inputCls}
+                    placeholder="https://... (URL)"
+                    required
+                  />
+
+                  <label
+                    className={`mt-3 flex items-center justify-center gap-2 px-4 py-3 border border-dashed border-ivory/25 text-xs uppercase tracking-widest transition-colors cursor-pointer ${
+                      uploading ? 'text-ivory/40 cursor-wait' : 'text-ivory/70 hover:text-platine hover:border-platine/50'
+                    }`}
+                  >
+                    <FiUpload className="w-4 h-4" />
+                    {uploading ? 'Téléversement en cours...' : 'Ou téléverser une image'}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleCoverUpload}
+                      disabled={uploading}
+                      className="hidden"
+                    />
+                  </label>
+
+                  {form.coverImage && (
+                    <img
+                      src={form.coverImage}
+                      alt="Aperçu de la couverture"
+                      className="mt-3 w-48 h-28 object-cover border border-ivory/20"
+                    />
+                  )}
                 </AdminFormField>
 
                 <AdminFormField label="Accroche" required>
